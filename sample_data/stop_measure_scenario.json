@@ -1,0 +1,235 @@
+{
+  "scenario_id": "stop_measure_ci_20261207",
+  "description": "枯水停测场景：LOCK-03-N 停测期只有全零填充记录，初始只能借主线邻闸（含深闸）观测；晚到补测修订同一时段后转为自有直接观测，排序与置信区间同步更新。LOCK-05-W 所在西汊支线只能借 LOCK-06-W，而 LOCK-06-W 随后被枯水封闸撤单（墓碑跨回滚不复活），其观测在回滚后仍不得参与打分。",
+  "alias_pairs": [
+    ["三号闸北室", "LOCK-03-N"],
+    ["三闸北", "LOCK-03-N"],
+    ["二号闸北室", "LOCK-02-N"],
+    ["一号闸南线", "LOCK-01-S"],
+    ["四号闸东室", "LOCK-04-E"],
+    ["五号闸西室", "LOCK-05-W"],
+    ["六闸北", "LOCK-06-W"]
+  ],
+  "topology": {
+    "segments": [
+      {"segment_id": "SEG-YC-MAIN", "name": "扬漕运河主线", "chambers": ["LOCK-01-S", "LOCK-02-N", "LOCK-03-N", "LOCK-04-E"]},
+      {"segment_id": "SEG-WEST-BRANCH", "name": "西汊支线", "chambers": ["LOCK-05-W", "LOCK-06-W"]}
+    ],
+    "links": [
+      {"from": "LOCK-01-S", "to": "LOCK-02-N", "distance_km": 4.5},
+      {"from": "LOCK-02-N", "to": "LOCK-03-N", "distance_km": 3.2},
+      {"from": "LOCK-03-N", "to": "LOCK-04-E", "distance_km": 5.8},
+      {"from": "LOCK-05-W", "to": "LOCK-06-W", "distance_km": 2.0}
+    ],
+    "chamber_profiles": {
+      "LOCK-01-S": {"name": "一号闸南线", "sill_elevation_m": "1.00", "hydro_profile": [0.82, 0.76, 0.45, 0.90, 0.65, 0.71, 0.40, 0.88]},
+      "LOCK-02-N": {"name": "二号闸北室", "sill_elevation_m": "1.10", "hydro_profile": [0.70, 0.68, 0.40, 0.75, 0.58, 0.60, 0.35, 0.72]},
+      "LOCK-03-N": {"name": "三号闸北室", "sill_elevation_m": "0.90", "hydro_profile": [0.91, 0.88, 0.62, 0.94, 0.74, 0.81, 0.55, 0.93]},
+      "LOCK-04-E": {"name": "四号闸东室", "sill_elevation_m": "1.00", "hydro_profile": [0.89, 0.84, 0.58, 0.92, 0.70, 0.78, 0.49, 0.91]},
+      "LOCK-05-W": {"name": "五号闸西室", "sill_elevation_m": "1.20", "hydro_profile": [0.60, 0.58, 0.35, 0.66, 0.50, 0.55, 0.30, 0.62]},
+      "LOCK-06-W": {"name": "六闸北", "sill_elevation_m": "1.15", "hydro_profile": [0.62, 0.60, 0.36, 0.68, 0.52, 0.56, 0.31, 0.64]}
+    }
+  },
+  "stop_windows": [
+    {
+      "window_id": "STOP-03N-20261207-0810",
+      "chamber_name": "三号闸北室",
+      "start_utc": "2026-12-07T08:00:00Z",
+      "end_utc": "2026-12-07T10:00:00Z",
+      "reason": "枯水期水位遥测停测"
+    },
+    {
+      "window_id": "STOP-05W-20261207-0810",
+      "chamber_name": "五号闸西室",
+      "start_utc": "2026-12-07T08:00:00Z",
+      "end_utc": "2026-12-07T10:00:00Z",
+      "reason": "遥测终端故障停测"
+    }
+  ],
+  "observations": [
+    {
+      "record_id": "OBS-03N-ZERO-08",
+      "chamber_name": "三号闸北室",
+      "seq_no": 9001,
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 0.0,
+      "max_draft_m": 0.0,
+      "hydro_vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "measurement_status": "stopped_zero_fill",
+      "source": "telemetry_gateway"
+    },
+    {
+      "record_id": "OBS-03N-ZERO-09",
+      "chamber_name": "三号闸北室",
+      "seq_no": 9002,
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 0.0,
+      "max_draft_m": 0.0,
+      "hydro_vector": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "measurement_status": "stopped_zero_fill",
+      "source": "telemetry_gateway"
+    },
+    {
+      "record_id": "OBS-02N-08",
+      "chamber_name": "二号闸北室",
+      "seq_no": 9101,
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 3.62,
+      "max_draft_m": 3.05,
+      "hydro_vector": [0.70, 0.68, 0.40, 0.75, 0.58, 0.60, 0.35, 0.72],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-02N-09",
+      "chamber_name": "二号闸北室",
+      "seq_no": 9102,
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 3.78,
+      "max_draft_m": 3.12,
+      "hydro_vector": [0.71, 0.69, 0.41, 0.76, 0.59, 0.61, 0.36, 0.73],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-01S-08",
+      "chamber_name": "一号闸南线",
+      "seq_no": 9201,
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 4.62,
+      "max_draft_m": 4.05,
+      "hydro_vector": [0.82, 0.76, 0.45, 0.90, 0.65, 0.71, 0.40, 0.88],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-01S-09",
+      "chamber_name": "一号闸南线",
+      "seq_no": 9202,
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 4.81,
+      "max_draft_m": 4.18,
+      "hydro_vector": [0.83, 0.77, 0.46, 0.91, 0.66, 0.72, 0.41, 0.89],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-04E-08",
+      "chamber_name": "四号闸东室",
+      "seq_no": 9301,
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 5.31,
+      "max_draft_m": 4.62,
+      "hydro_vector": [0.89, 0.84, 0.58, 0.92, 0.70, 0.78, 0.49, 0.91],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-04E-09",
+      "chamber_name": "四号闸东室",
+      "seq_no": 9302,
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 5.47,
+      "max_draft_m": 4.70,
+      "hydro_vector": [0.90, 0.85, 0.59, 0.93, 0.71, 0.79, 0.50, 0.92],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-06W-08",
+      "chamber_name": "六闸北",
+      "seq_no": 9401,
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 4.22,
+      "max_draft_m": 3.55,
+      "hydro_vector": [0.62, 0.60, 0.36, 0.68, 0.52, 0.56, 0.31, 0.64],
+      "source": "sensor"
+    },
+    {
+      "record_id": "OBS-06W-09",
+      "chamber_name": "六闸北",
+      "seq_no": 9402,
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 4.31,
+      "max_draft_m": 3.60,
+      "hydro_vector": [0.63, 0.61, 0.37, 0.69, 0.53, 0.57, 0.32, 0.65],
+      "source": "sensor"
+    }
+  ],
+  "late_revisions": [
+    {
+      "record_id": "OBS-03N-SUPP-08",
+      "chamber_name": "LOCK-03-N",
+      "seq_no": 9501,
+      "revision_no": 2,
+      "arrived_at_utc": "2026-12-07T10:20:00Z",
+      "period_start_utc": "2026-12-07T08:00:00Z",
+      "period_end_utc": "2026-12-07T09:00:00Z",
+      "water_level_m": 2.61,
+      "max_draft_m": 2.05,
+      "hydro_vector": [0.42, 0.38, 0.22, 0.47, 0.32, 0.40, 0.26, 0.44],
+      "measurement_status": "supplement_measurement",
+      "source": "manual_supplement"
+    },
+    {
+      "record_id": "OBS-03N-SUPP-09",
+      "chamber_name": "LOCK-03-N",
+      "seq_no": 9502,
+      "revision_no": 2,
+      "arrived_at_utc": "2026-12-07T10:20:00Z",
+      "period_start_utc": "2026-12-07T09:00:00Z",
+      "period_end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 2.71,
+      "max_draft_m": 2.12,
+      "hydro_vector": [0.44, 0.40, 0.24, 0.49, 0.34, 0.42, 0.27, 0.46],
+      "measurement_status": "supplement_measurement",
+      "source": "manual_supplement"
+    }
+  ],
+  "deltas": [
+    {
+      "chamber_name": "三号闸北室",
+      "seq_no": 1001,
+      "slot_id": "SLOT-03N-20261207-0810",
+      "start_utc": "2026-12-07T08:00:00Z",
+      "end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 2.7,
+      "max_draft_m": 2.1,
+      "queue_slack": 0.42,
+      "exposure_pos": 4,
+      "hydro_vector": [0.42, 0.38, 0.22, 0.47, 0.32, 0.40, 0.26, 0.44]
+    },
+    {
+      "chamber_name": "五号闸西室",
+      "seq_no": 1002,
+      "slot_id": "SLOT-05W-20261207-0810",
+      "start_utc": "2026-12-07T08:00:00Z",
+      "end_utc": "2026-12-07T10:00:00Z",
+      "water_level_m": 4.2,
+      "max_draft_m": 3.5,
+      "queue_slack": 0.66,
+      "exposure_pos": 3,
+      "hydro_vector": [0.60, 0.58, 0.35, 0.66, 0.50, 0.55, 0.30, 0.62]
+    }
+  ],
+  "revocation": {
+    "tombstone_id": "REV-20261207-06W",
+    "chamber_name": "六闸北",
+    "start_utc": "2026-12-07T08:00:00Z",
+    "end_utc": "2026-12-07T10:00:00Z",
+    "slot_id": "SLOT-06W-20261207-0810",
+    "reason": "西汊支线枯水位跌破警戒线封闸撤单"
+  },
+  "query": {
+    "start_utc": "2026-12-07T08:00:00Z",
+    "end_utc": "2026-12-07T10:00:00Z",
+    "vessel_draft_m": 2.6,
+    "water_level_m": 3.2,
+    "top_k": 10,
+    "confidence_level": 0.95
+  }
+}

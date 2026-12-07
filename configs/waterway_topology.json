@@ -1,0 +1,60 @@
+{
+  "topology_version": "2026.12.7",
+  "waterway_note": "运河/支线闸室拓扑：segments 给出同航段有序闸室，links 给出无向相邻边与公里距离；借观测范围据此判定。",
+  "segments": [
+    {
+      "segment_id": "SEG-YC-MAIN",
+      "name": "扬漕运河主线",
+      "chambers": ["LOCK-01-S", "LOCK-02-N", "LOCK-03-N", "LOCK-04-E"]
+    },
+    {
+      "segment_id": "SEG-WEST-BRANCH",
+      "name": "西汊支线",
+      "chambers": ["LOCK-05-W", "LOCK-06-W"]
+    }
+  ],
+  "links": [
+    {"from": "LOCK-01-S", "to": "LOCK-02-N", "distance_km": 4.5},
+    {"from": "LOCK-02-N", "to": "LOCK-03-N", "distance_km": 3.2},
+    {"from": "LOCK-03-N", "to": "LOCK-04-E", "distance_km": 5.8},
+    {"from": "LOCK-05-W", "to": "LOCK-06-W", "distance_km": 2.0}
+  ],
+  "chamber_profiles": {
+    "LOCK-01-S": {
+      "name": "一号闸南线",
+      "sill_elevation_m": "1.00",
+      "design_width_m": "23.0",
+      "hydro_profile": [0.82, 0.76, 0.45, 0.90, 0.65, 0.71, 0.40, 0.88]
+    },
+    "LOCK-02-N": {
+      "name": "二号闸北室",
+      "sill_elevation_m": "1.10",
+      "design_width_m": "18.0",
+      "hydro_profile": [0.70, 0.68, 0.40, 0.75, 0.58, 0.60, 0.35, 0.72]
+    },
+    "LOCK-03-N": {
+      "name": "三号闸北室",
+      "sill_elevation_m": "0.90",
+      "design_width_m": "28.0",
+      "hydro_profile": [0.91, 0.88, 0.62, 0.94, 0.74, 0.81, 0.55, 0.93]
+    },
+    "LOCK-04-E": {
+      "name": "四号闸东室",
+      "sill_elevation_m": "1.00",
+      "design_width_m": "24.0",
+      "hydro_profile": [0.89, 0.84, 0.58, 0.92, 0.70, 0.78, 0.49, 0.91]
+    },
+    "LOCK-05-W": {
+      "name": "五号闸西室",
+      "sill_elevation_m": "1.20",
+      "design_width_m": "16.0",
+      "hydro_profile": [0.60, 0.58, 0.35, 0.66, 0.50, 0.55, 0.30, 0.62]
+    },
+    "LOCK-06-W": {
+      "name": "六闸北",
+      "sill_elevation_m": "1.15",
+      "design_width_m": "17.0",
+      "hydro_profile": [0.62, 0.60, 0.36, 0.68, 0.52, 0.56, 0.31, 0.64]
+    }
+  }
+}

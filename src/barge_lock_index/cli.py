@@ -131,6 +131,63 @@ def run_degraded(db_path: str | None = None) -> dict[str, Any]:
         }
 
 
+def run_stop_measure_demo(db_path: str | None = None) -> dict[str, Any]:
+    """Run the stopped-measurement CI / borrow-scope / revision / rollback scenario."""
+    root = default_project_root()
+    scenario = _load_json_file(root / "sample_data" / "stop_measure_scenario.json")
+    hydro_profiles = _load_json_file(root / "sample_data" / "waterway_hydro_profiles.json")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        resolved_db = db_path or str(Path(tmpdir) / "stop_measure.sqlite3")
+        pipeline = BargeLockPipeline(db_path=resolved_db)
+
+        ingest_out = pipeline.ingest_observations(scenario)
+        query = scenario["query"]
+        query_before = pipeline.query_stop_measure_candidates(query)
+
+        revision_out = pipeline.ingest_observations(
+            {"observations": scenario["late_revisions"], "alias_pairs": scenario.get("alias_pairs", [])}
+        )
+        query_after_revision = pipeline.query_stop_measure_candidates(query)
+
+        # Generation lifecycle so the rollback + monotonic tombstone path is exercised.
+        pipeline.ingest_deltas(scenario.get("deltas", []), scenario.get("alias_pairs", []))
+        s0 = pipeline.gen_service.current_state()
+        switch_out = pipeline.switch_generation(
+            {
+                "gen_id": "gen-stop-base-20261207",
+                "expected_gen_version": int(s0["active_gen_version"]),
+                "stage_edges": hydro_profiles["stage_dag_valid"],
+            }
+        )
+        revocation_out = pipeline.revoke_lowwater(
+            scenario["revocation"],
+            extra_aliases=scenario.get("alias_pairs", []),
+        )
+        s1 = pipeline.gen_service.current_state()
+        rollback_out = pipeline.rollback_generation(
+            {
+                "target_gen_id": "gen-stop-base-20261207",
+                "expected_gen_version": int(s1["active_gen_version"]),
+                "reason": "stop_measure_demo_rollback",
+            }
+        )
+        query_after_rollback = pipeline.query_stop_measure_candidates(query)
+
+        return {
+            "mode": "stop-measure-demo",
+            "scenario_id": scenario.get("scenario_id"),
+            "ingest_observations": ingest_out,
+            "query_before_revision": query_before,
+            "late_revision_ingest": revision_out,
+            "query_after_revision": query_after_revision,
+            "generation_switch": switch_out,
+            "revocation": revocation_out,
+            "rollback": rollback_out,
+            "query_after_rollback": query_after_rollback,
+        }
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="barge_lock_index",
@@ -141,6 +198,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("demo", help="Run normal barge lock indexing and search demo")
     sub.add_parser("degraded", help="Run degraded drought closure, alias shuffle, and rollback demo")
+    sub.add_parser(
+        "stop-measure-demo",
+        help="Run stopped-measurement CI, neighbour borrow scope, late revision, and rollback demo",
+    )
+
+    obs_p = sub.add_parser("observations", help="Ingest observation/stop-window/topology JSON file")
+    obs_p.add_argument("--input", required=True, help="JSON file with observations, stop_windows, topology")
 
     ingest_p = sub.add_parser("ingest", help="Ingest delta batch JSON file")
     ingest_p.add_argument("--input", required=True, help="JSON file containing deltas and alias_pairs")
@@ -179,6 +243,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = run_demo(args.db_path)
         elif args.command == "degraded":
             result = run_degraded(args.db_path)
+        elif args.command == "stop-measure-demo":
+            result = run_stop_measure_demo(args.db_path)
         else:
             pipeline = BargeLockPipeline(db_path=args.db_path)
             if args.command == "ingest":
@@ -187,6 +253,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     payload.get("deltas", []),
                     payload.get("alias_pairs", []),
                 )
+            elif args.command == "observations":
+                payload = _load_json_file(Path(args.input))
+                result = pipeline.ingest_observations(payload)
             elif args.command == "revoke":
                 result = pipeline.revoke_lowwater(
                     {

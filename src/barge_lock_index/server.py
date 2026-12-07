@@ -21,6 +21,9 @@ REGISTERED_ROUTES: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/lock/gen/switch", "summary": "Optimistic-locked generation switch"},
     {"method": "POST", "path": "/api/lock/gen/rollback", "summary": "Rollback generation keeping tombstones"},
     {"method": "POST", "path": "/api/lock/search", "summary": "Multi-path RRF + Welford berth search"},
+    {"method": "POST", "path": "/api/lock/observations", "summary": "Ingest observations, stop windows, topology and period revisions"},
+    {"method": "POST", "path": "/api/lock/stop-measure/search", "summary": "Ranked stopped-measurement chambers with confidence intervals and borrow scope"},
+    {"method": "POST", "path": "/api/lock/stop-measure-candidates", "summary": "Alias of /api/lock/stop-measure/search"},
     {"method": "GET", "path": "/api/lock/book", "summary": "Read audit book and optional atomic export"},
 ]
 
@@ -108,6 +111,14 @@ def make_handler(pipeline: BargeLockPipeline, state_lock: threading.Lock) -> typ
                         data = pipeline.rollback_generation(body)
                     elif path == "/api/lock/search":
                         data = pipeline.search_berths(body)
+                    elif path in ("/api/lock/observations", "/api/lock/observation/ingest"):
+                        data = pipeline.ingest_observations(body)
+                    elif path in (
+                        "/api/lock/stop-measure/search",
+                        "/api/lock/stop-measure-candidates",
+                        "/api/lock/stop_measure_candidates",
+                    ):
+                        data = pipeline.query_stop_measure_candidates(body)
                     else:
                         self._send_json(
                             HTTPStatus.NOT_FOUND,

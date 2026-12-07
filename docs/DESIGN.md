@@ -12,6 +12,7 @@
 | `draft_grid_seg` | 水位/吃水网格倒排段、不可变历元提交与配置哈希缓存 | `POST /api/lock/delta` / `POST /api/lock/search` | `src/barge_lock_index/draft_grid_seg/...` | `tests/test_draft_grid_seg.py` |
 | `lowwater_revoke` | 枯水封闸撤单墓碑存储与单调防复活过滤 | `CLI revoke` / `POST /api/lock/revoke` | `src/barge_lock_index/lowwater_revoke/...` | `tests/test_lowwater_revoke.py` |
 | `lock_berth_find` | 吃水网格倒排 + 水文向量余弦多路 RRF 检索与空池保护 | `CLI search` / `POST /api/lock/search` | `src/barge_lock_index/lock_berth_find/...` | `tests/test_lock_berth_find.py` |
+| `stop_measure_ci` | 停测闸室带置信区间候选、全零填充无效化、时段修订重算、邻闸借用范围裁决与保守浅水风险排档、墓碑实时过滤 | `CLI stop-measure-demo` / `POST /api/lock/observations` / `POST /api/lock/stop-measure/search` | `src/barge_lock_index/stop_measure_ci/...` | `tests/test_stop_measure_ci.py` |
 | `transit_score_cal` | Welford 在线特征标准化、IPS 纠偏与批不变优先级打分 | `CLI search` / `POST /api/lock/search` | `src/barge_lock_index/transit_score_cal/...` | `tests/test_transit_score_cal.py` |
 | `lock_gen_switch` | WAL 乐观锁世代切换、Tarjan 环检测与 `config_hash` 传播 | `CLI switch` / `CLI rollback` / `POST /api/lock/gen/*` | `src/barge_lock_index/lock_gen_switch/...` | `tests/test_lock_gen_switch.py` |
 | `lock_audit_book` | 世代快照与撤单回滚凭证账本、Decimal 守恒及原子 JSON 导出 | `GET /api/lock/book` | `src/barge_lock_index/lock_audit_book/...` | `tests/test_lock_audit_book.py` |
@@ -26,6 +27,7 @@
 | 全封闸或超深吃水导致空候选池 | 检索打分或评估指标出现 `0/0` 异常或假高准确率 | 返回 `EMPTY_CANDIDATE_POOL` / `ALL_CANDIDATES_REVOKED` 状态码与 `None` 指标 | `src/barge_lock_index/lock_berth_find/rrf_berth_finder.py` | `tests/test_lock_berth_find.py::TestLockBerthFind::test_empty_pool_and_zero_positives_return_safe_status` |
 | 多路异构召回尺度差异与曝光偏置 | 倒排原始分放大千倍垄断排序，尾部高质闸室被淹没 | 使用对单调倍率不变的 RRF 秩融合与带裁剪下限的 IPS 纠偏 | `src/barge_lock_index/lock_berth_find/rrf_berth_finder.py` | `tests/test_lock_berth_find.py::TestLockBerthFind::test_rrf_invariant_to_raw_score_scaling` |
 | 混长短拼批打分与配置变更陈旧缓存 | 填充行污染有效样本统计，旧 `config_hash` 缓存被误复用 | 锁定参考统计量与严格有效掩码，并经中心注册表跨模块失效缓存 | `src/barge_lock_index/core/lock_wal_store.py` | `tests/test_transit_score_cal.py::TestTransitScoreCal::test_batch_invariance_single_vs_padded_batch` |
+| 停测全零填充、邻闸借测低估浅水、补测修订与回滚复活 | 全零记录被当成观测；深邻闸水位拉低风险；修订后排序/CI 陈旧；回滚后撤单观测重新打分 | 全零记录显式判无效；按航段/半径/闸槛/水文相似度裁决借用范围并对借用证据膨胀方差、下移保守界；时段键版本修订后每次重查重算排序与 CI；观测查询实时叠加单调墓碑过滤 | `src/barge_lock_index/stop_measure_ci/` | `tests/test_stop_measure_ci.py` |
 
 ## 4. 核心一致性与工程不变式
 - **版本单调与撤单不可复活不变式**：`active_gen_version` 与 `revoke_epoch` 均在 SQLite WAL 事务内严格单调递增；任何世代切换或回滚均需先经过 `lowwater_revoke` 墓碑核验，已撤单档期在目标回滚世代中也禁止恢复可排闸状态。

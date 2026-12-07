@@ -307,6 +307,34 @@ class LockWalStore:
                         voucher_json TEXT NOT NULL,
                         created_at_utc TEXT NOT NULL
                     );
+                    CREATE TABLE IF NOT EXISTS observation_records (
+                        period_key TEXT NOT NULL,
+                        canonical_id TEXT NOT NULL,
+                        start_epoch INTEGER NOT NULL,
+                        end_epoch INTEGER NOT NULL,
+                        revision_no INTEGER NOT NULL,
+                        record_id TEXT NOT NULL DEFAULT '',
+                        source TEXT NOT NULL DEFAULT 'sensor',
+                        payload_json TEXT NOT NULL,
+                        updated_at_utc TEXT NOT NULL,
+                        PRIMARY KEY (canonical_id, start_epoch, end_epoch)
+                    );
+                    CREATE TABLE IF NOT EXISTS observation_revisions (
+                        revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        period_key TEXT NOT NULL,
+                        canonical_id TEXT NOT NULL,
+                        revision_no INTEGER NOT NULL,
+                        payload_json TEXT NOT NULL,
+                        arrived_at_utc TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS stop_measure_windows (
+                        window_id TEXT PRIMARY KEY,
+                        canonical_id TEXT NOT NULL,
+                        start_epoch INTEGER NOT NULL,
+                        end_epoch INTEGER NOT NULL,
+                        reason TEXT NOT NULL DEFAULT 'stop_measurement',
+                        created_at_utc TEXT NOT NULL
+                    );
                     """
                 )
                 conn.execute("BEGIN IMMEDIATE")
@@ -557,5 +585,111 @@ class LockWalStore:
                     "SELECT voucher_json FROM rollback_vouchers ORDER BY created_at_utc ASC, voucher_id ASC"
                 ).fetchall()
                 return [json.loads(r["voucher_json"]) for r in rows]
+            finally:
+                conn.close()
+
+    def upsert_observation_revision(self, current: dict[str, Any], history: dict[str, Any]) -> None:
+        """Replace the current revision of a chamber period and append the revision history row."""
+        now_iso = current.get("updated_at_utc") or epoch_to_utc_iso(
+            int(datetime.now(tz=timezone.utc).timestamp())
+        )
+        with self._io_lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO observation_records
+                    (period_key, canonical_id, start_epoch, end_epoch, revision_no,
+                     record_id, source, payload_json, updated_at_utc)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        current["period_key"],
+                        current["canonical_id"],
+                        int(current["start_epoch"]),
+                        int(current["end_epoch"]),
+                        int(current["revision_no"]),
+                        str(current.get("record_id", "")),
+                        str(current.get("source", "sensor")),
+                        json.dumps(current["payload"], ensure_ascii=False, sort_keys=True),
+                        now_iso,
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO observation_revisions
+                    (period_key, canonical_id, revision_no, payload_json, arrived_at_utc)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        history["period_key"],
+                        history["canonical_id"],
+                        int(history["revision_no"]),
+                        json.dumps(history["payload"], ensure_ascii=False, sort_keys=True),
+                        str(history.get("arrived_at_utc") or now_iso),
+                    ),
+                )
+                conn.execute("COMMIT")
+            except (sqlite3.Error, OSError) as exc:
+                conn.execute("ROLLBACK")
+                raise StoragePersistenceError(f"Failed storing observation revision: {exc}") from exc
+            finally:
+                conn.close()
+
+    def load_observation_records(self) -> list[dict[str, Any]]:
+        """Load the latest revision of every observed chamber period."""
+        with self._io_lock:
+            conn = self._connect()
+            try:
+                rows = conn.execute(
+                    "SELECT * FROM observation_records ORDER BY canonical_id ASC, start_epoch ASC"
+                ).fetchall()
+                result: list[dict[str, Any]] = []
+                for row in rows:
+                    item = dict(row)
+                    item["payload"] = json.loads(item.pop("payload_json"))
+                    result.append(item)
+                return result
+            finally:
+                conn.close()
+
+    def insert_stop_window(self, window: dict[str, Any]) -> None:
+        """Persist a stop-measurement window (idempotent by window_id)."""
+        now_iso = epoch_to_utc_iso(int(datetime.now(tz=timezone.utc).timestamp()))
+        with self._io_lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO stop_measure_windows
+                    (window_id, canonical_id, start_epoch, end_epoch, reason, created_at_utc)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        window["window_id"],
+                        window["canonical_id"],
+                        int(window["start_epoch"]),
+                        int(window["end_epoch"]),
+                        str(window.get("reason", "stop_measurement")),
+                        window.get("created_at_utc") or now_iso,
+                    ),
+                )
+                conn.execute("COMMIT")
+            except (sqlite3.Error, OSError) as exc:
+                conn.execute("ROLLBACK")
+                raise StoragePersistenceError(f"Failed storing stop-measure window: {exc}") from exc
+            finally:
+                conn.close()
+
+    def load_stop_windows(self) -> list[dict[str, Any]]:
+        with self._io_lock:
+            conn = self._connect()
+            try:
+                rows = conn.execute(
+                    "SELECT * FROM stop_measure_windows ORDER BY start_epoch ASC, window_id ASC"
+                ).fetchall()
+                return [dict(r) for r in rows]
             finally:
                 conn.close()

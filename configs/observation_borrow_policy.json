@@ -1,0 +1,44 @@
+{
+  "policy_version": "2026.12.7",
+  "confidence_level": 0.95,
+  "z_values": {
+    "0.90": 1.6448536269514722,
+    "0.95": 1.959963984540054,
+    "0.99": 2.5758293035489004
+  },
+  "drought_threshold_m": "2.80",
+  "threshold_guard_m": "0.20",
+  "ci_method": "weighted_normal_with_borrow_inflation",
+  "min_observations_for_ci": 1,
+  "zero_fill": {
+    "invalid_as_observation": true,
+    "zero_value_fields": ["water_level_m", "measured_depth_m", "max_draft_m"],
+    "forced_invalid_statuses": ["stopped_zero_fill", "zero_fill", "stop_measurement"]
+  },
+  "borrow": {
+    "enabled": true,
+    "max_radius_km": 12.0,
+    "same_segment_only": true,
+    "max_sill_elevation_diff_m": "0.60",
+    "min_hydro_cosine": 0.55,
+    "min_scope_affinity": 0.25,
+    "base_weight": 0.60,
+    "distance_decay_km": 6.0,
+    "variance_inflation": 2.0,
+    "conservative_offset_m": "0.30",
+    "max_donors": 3,
+    "max_borrowed_observations": 12,
+    "affinity_weights": {
+      "distance": 0.50,
+      "sill": 0.20,
+      "hydro": 0.30
+    }
+  },
+  "ranking": {
+    "mode": "support_tier_then_conservative_bound",
+    "tier_order": ["direct", "borrowed", "none"],
+    "tier_bonus": {"direct": 100.0, "borrowed": 50.0, "none": 0.0},
+    "safety_scale": 10.0,
+    "risk_penalty_scale": 20.0
+  }
+}

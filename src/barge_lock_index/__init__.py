@@ -14,6 +14,7 @@ from barge_lock_index.lock_audit_book import LockAuditBookService
 from barge_lock_index.lock_berth_find import LockBerthFindService
 from barge_lock_index.lock_gen_switch import LockGenSwitchService
 from barge_lock_index.lowwater_revoke import LowWaterRevokeService
+from barge_lock_index.stop_measure_ci import StopMeasureCiService
 from barge_lock_index.transit_score_cal import TransitScoreCalService
 
 __version__ = "0.1.0"
@@ -44,6 +45,8 @@ class BargeLockPipeline:
 
         self.grid_policy = load_json_config(resolved_cfg_dir, "draft_grid_policy.json")
         self.ranking_rules = load_json_config(resolved_cfg_dir, "lock_ranking_rules.json")
+        self.borrow_policy = load_json_config(resolved_cfg_dir, "observation_borrow_policy.json")
+        self.waterway_topology = load_json_config(resolved_cfg_dir, "waterway_topology.json")
 
         self.store = LockWalStore(resolved_db)
         initial_state = self.store.get_gen_state()
@@ -58,6 +61,19 @@ class BargeLockPipeline:
             canonical_pattern=str(self.grid_policy.get("canonical_code_pattern", r"^LOCK-\d{2}-[NSWE]$")),
         )
         self.revoke_service = LowWaterRevokeService(store=self.store)
+        self.stop_measure_service = StopMeasureCiService(
+            store=self.store,
+            revoke_service=self.revoke_service,
+            cache_registry=self.cache_registry,
+            policy=self.borrow_policy or None,
+            topology=self.waterway_topology or None,
+            seed_aliases=self.grid_policy.get("seed_alias_pairs", []),
+            canonical_pattern=str(self.grid_policy.get("canonical_code_pattern", r"^LOCK-\d{2}-[NSWE]$")),
+            drought_threshold_m=float(self.grid_policy.get("drought_threshold_m", "2.80")),
+        )
+        # Alternate facade attribute names for callers naming the capability differently.
+        self.stop_measure_ci_service = self.stop_measure_service
+        self.observation_service = self.stop_measure_service
         self.grid_service = DraftGridSegmentService(
             cache_registry=self.cache_registry,
             revoke_service=self.revoke_service,
@@ -171,7 +187,55 @@ class BargeLockPipeline:
         cal_report = self.scorer_service.score_candidates(resp.hits, vessel_draft_m=vessel_draft)
         out = resp.to_dict()
         out["calibrated_ranking"] = cal_report.to_dict()
+        stop_measure = self.query_stop_measure_candidates(
+            {
+                "start_utc": raw_query.get("start_utc"),
+                "end_utc": raw_query.get("end_utc"),
+                "vessel_draft_m": vessel_draft,
+                "water_level_m": raw_query.get("water_level_m"),
+                "top_k": int(raw_query.get("stop_measure_top_k", 10)),
+                "confidence_level": raw_query.get("stop_measure_confidence_level"),
+                "candidate_scope": raw_query.get("stop_measure_scope", "stopped"),
+            }
+        )
+        out["stop_measure_candidates"] = stop_measure
+        # Alias envelopes for callers that refer to the capability by its output.
+        out["confidence_interval_candidates"] = stop_measure
+        out["stop_measure"] = stop_measure
         return out
+
+    def ingest_observations(self, payload: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+        """Ingest water-level observations, stop windows, and optional topology.
+
+        Late supplements that reuse an existing ``(canonical_id, period)`` revise
+        the current period state; zero-fill records are counted but never scored.
+        """
+        alias_pairs = payload.get("alias_pairs") if isinstance(payload, dict) else None
+        report = self.stop_measure_service.ingest_batch(payload, alias_pairs=alias_pairs)
+        return report.to_dict()
+
+    def query_stop_measure_candidates(self, raw_query: dict[str, Any]) -> dict[str, Any]:
+        """Return the ranked stopped-measurement chamber list with confidence intervals."""
+        return self.stop_measure_service.query_candidates(raw_query).to_dict()
+
+    # Descriptive aliases for callers that name the capability after borrowing/CIs.
+    def search_stop_measure(self, raw_query: dict[str, Any]) -> dict[str, Any]:
+        return self.query_stop_measure_candidates(raw_query)
+
+    def stop_measure_candidates(self, raw_query: dict[str, Any]) -> dict[str, Any]:
+        return self.query_stop_measure_candidates(raw_query)
+
+    def search_stop_measure_candidates(self, raw_query: dict[str, Any]) -> dict[str, Any]:
+        return self.query_stop_measure_candidates(raw_query)
+
+    def get_stop_measure_candidates(self, raw_query: dict[str, Any]) -> dict[str, Any]:
+        return self.query_stop_measure_candidates(raw_query)
+
+    def ingest_observation(self, payload: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+        return self.ingest_observations(payload)
+
+    def add_observations(self, payload: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+        return self.ingest_observations(payload)
 
     def get_audit_book(self, export_path: str | Path | None = None) -> dict[str, Any]:
         state = self.gen_service.current_state()
