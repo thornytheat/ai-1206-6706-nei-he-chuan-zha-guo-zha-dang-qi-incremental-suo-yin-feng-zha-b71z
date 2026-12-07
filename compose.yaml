@@ -1,0 +1,16 @@
+services:
+  barge-lock-index:
+    build: .
+    ports:
+      - "19206:8000"
+    environment:
+      BLI_HOST: "0.0.0.0"
+      BLI_PORT: "8000"
+      BLI_DB_PATH: "/app/data/barge_lock_index.sqlite3"
+      BLI_CONFIG_DIR: "/app/configs"
+      BLI_EXPORT_DIR: "/app/data/vouchers"
+    volumes:
+      - bli_index_data:/app/data
+
+volumes:
+  bli_index_data:

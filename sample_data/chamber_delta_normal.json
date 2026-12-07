@@ -1,0 +1,80 @@
+{
+  "dataset_id": "yangtze_canal_delta_20261206_normal",
+  "gen_id": "gen-20261206-001",
+  "alias_pairs": [
+    ["三号闸北室", "LOCK-03-N"],
+    ["一号闸南线", "LOCK-01-S"],
+    ["二号闸北室", "LOCK-02-N"],
+    ["四号闸东室", "LOCK-04-E"]
+  ],
+  "deltas": [
+    {
+      "chamber_name": "一号闸南线",
+      "seq_no": 101,
+      "slot_id": "SLOT-01S-0800",
+      "start_utc": "2026-12-06T08:00:00Z",
+      "end_utc": "2026-12-06T09:00:00Z",
+      "water_level_m": 4.8,
+      "max_draft_m": 3.8,
+      "queue_slack": 0.85,
+      "exposure_pos": 1,
+      "hydro_vector": [0.82, 0.76, 0.45, 0.90, 0.65, 0.71, 0.40, 0.88]
+    },
+    {
+      "chamber_name": "LOCK-01-S",
+      "seq_no": 102,
+      "slot_id": "SLOT-01S-0900",
+      "start_utc": "2026-12-06T09:00:00Z",
+      "end_utc": "2026-12-06T10:00:00Z",
+      "water_level_m": 4.9,
+      "max_draft_m": 4.0,
+      "queue_slack": 0.72,
+      "exposure_pos": 2,
+      "hydro_vector": [0.85, 0.79, 0.50, 0.91, 0.68, 0.73, 0.42, 0.89]
+    },
+    {
+      "chamber_name": "三号闸北室",
+      "seq_no": 201,
+      "slot_id": "SLOT-03N-0800",
+      "start_utc": "2026-12-06T08:00:00Z",
+      "end_utc": "2026-12-06T09:00:00Z",
+      "water_level_m": 5.2,
+      "max_draft_m": 4.3,
+      "queue_slack": 0.92,
+      "exposure_pos": 6,
+      "hydro_vector": [0.91, 0.88, 0.62, 0.94, 0.74, 0.81, 0.55, 0.93]
+    },
+    {
+      "chamber_name": "二号闸北室",
+      "seq_no": 301,
+      "slot_id": "SLOT-02N-0900",
+      "start_utc": "2026-12-06T09:00:00+00:00",
+      "end_utc": "2026-12-06T10:00:00+00:00",
+      "water_level_m": 4.4,
+      "max_draft_m": 3.5,
+      "queue_slack": 0.64,
+      "exposure_pos": 3,
+      "hydro_vector": [0.70, 0.68, 0.40, 0.75, 0.58, 0.60, 0.35, 0.72]
+    },
+    {
+      "chamber_name": "四号闸东室",
+      "seq_no": 401,
+      "slot_id": "SLOT-04E-1000",
+      "start_utc": "2026-12-06T18:00:00+08:00",
+      "end_utc": "2026-12-06T19:00:00+08:00",
+      "water_level_m": 5.5,
+      "max_draft_m": 4.5,
+      "queue_slack": 0.88,
+      "exposure_pos": 5,
+      "hydro_vector": [0.89, 0.84, 0.58, 0.92, 0.70, 0.78, 0.49, 0.91]
+    }
+  ],
+  "default_query": {
+    "vessel_draft_m": 3.4,
+    "water_level_m": 5.0,
+    "start_utc": "2026-12-06T08:00:00Z",
+    "end_utc": "2026-12-06T10:30:00Z",
+    "top_k": 4,
+    "hydro_vector": [0.90, 0.86, 0.60, 0.93, 0.72, 0.79, 0.50, 0.92]
+  }
+}

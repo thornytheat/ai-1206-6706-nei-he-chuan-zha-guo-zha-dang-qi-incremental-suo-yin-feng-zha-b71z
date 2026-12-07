@@ -1,0 +1,28 @@
+{
+  "rules_version": "2026.12.1",
+  "rrf_k": 60,
+  "path_weights": {
+    "draft_grid": 1.0,
+    "hydro_vector": 1.0
+  },
+  "ips_propensity_floor": 0.15,
+  "position_propensities": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.54,
+    "4": 0.41,
+    "5": 0.31,
+    "6": 0.24,
+    "7": 0.19,
+    "8": 0.15
+  },
+  "welford_eps": 1e-12,
+  "batch_invariance_atol": 1e-9,
+  "scoring_weights": {
+    "draft_margin_z": 0.42,
+    "queue_slack_z": 0.26,
+    "hydro_cosine_z": 0.20,
+    "ips_uplift_z": 0.12
+  },
+  "quota_decimal_quantum": "0.0001"
+}

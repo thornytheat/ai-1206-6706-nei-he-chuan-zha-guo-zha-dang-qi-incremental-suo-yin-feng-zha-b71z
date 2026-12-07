@@ -1,0 +1,26 @@
+{
+  "policy_version": "2026.12.1",
+  "timezone_standard": "UTC",
+  "interval_semantics": "half_open",
+  "water_level_step_m": "0.50",
+  "draft_step_m": "0.25",
+  "min_water_level_m": "1.50",
+  "max_water_level_m": "12.00",
+  "max_allowed_draft_m": "5.50",
+  "drought_threshold_m": "2.80",
+  "min_slot_duration_sec": 900,
+  "max_slot_duration_sec": 21600,
+  "canonical_code_pattern": "^LOCK-\\d{2}-[NSWE]$",
+  "seed_alias_pairs": [
+    ["三号闸北室", "LOCK-03-N"],
+    ["三闸北", "LOCK-03-N"],
+    ["3#N", "LOCK-03-N"],
+    ["一号闸南线", "LOCK-01-S"],
+    ["1#S", "LOCK-01-S"],
+    ["二号闸北室", "LOCK-02-N"],
+    ["二闸北", "LOCK-02-N"],
+    ["2#N", "LOCK-02-N"],
+    ["四号闸东室", "LOCK-04-E"],
+    ["4#E", "LOCK-04-E"]
+  ]
+}

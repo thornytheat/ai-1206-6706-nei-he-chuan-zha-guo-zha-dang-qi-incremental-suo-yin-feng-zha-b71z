@@ -1,0 +1,36 @@
+{
+  "profile_spec": "8D inland waterway hydrodynamic vector [velocity, sill_margin, queue_pressure, tonnage_fit, cycle_speed, fuel_wait, tide_slope, convoy_fit]",
+  "chamber_baselines": {
+    "LOCK-01-S": {
+      "sill_elevation_m": 1.0,
+      "design_width_m": 23.0,
+      "nominal_quota_weight": "0.30"
+    },
+    "LOCK-02-N": {
+      "sill_elevation_m": 1.1,
+      "design_width_m": 18.0,
+      "nominal_quota_weight": "0.20"
+    },
+    "LOCK-03-N": {
+      "sill_elevation_m": 0.9,
+      "design_width_m": 28.0,
+      "nominal_quota_weight": "0.35"
+    },
+    "LOCK-04-E": {
+      "sill_elevation_m": 1.0,
+      "design_width_m": 24.0,
+      "nominal_quota_weight": "0.15"
+    }
+  },
+  "stage_dag_valid": [
+    ["ingest_alias", "build_draft_seg"],
+    ["build_draft_seg", "apply_tombstone"],
+    ["apply_tombstone", "publish_gen_snapshot"],
+    ["publish_gen_snapshot", "emit_audit_voucher"]
+  ],
+  "stage_dag_cyclic": [
+    ["ingest_alias", "build_draft_seg"],
+    ["build_draft_seg", "apply_tombstone"],
+    ["apply_tombstone", "ingest_alias"]
+  ]
+}
